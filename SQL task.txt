@@ -1,0 +1,103 @@
+- List all books along with the author’s name.
+
+SELECT title,name FROM books join authors on authors.id=books.author_id;
+
+- Find all books published after 2015 and order them by year.
+
+select title from books where published_year > 2015 
+order by published_year asc	
+			
+- Show the first 5 members who joined the library.
+
+select full_name from members order by join_date ASC limit 0,5
+
+- List all borrowings including: member name, book title, and borrow date.
+
+SELECT m.full_name, b.title, br.borrow_date
+FROM borrowings br
+JOIN members m ON m.id = br.member_id
+JOIN books   b ON b.id = br.book_id
+ORDER BY br.borrow_date;
+
+
+- List books that have never been borrowed.
+
+SELECT b.id, b.title
+FROM books b
+LEFT JOIN borrowings br ON br.book_id = b.id
+WHERE br.id IS NULL
+
+- For each author, count how many books they have written.
+
+select a.name,count(b.id) AS book_count 
+from authors a 
+join books b on b.author_id=a.id
+group by a.id
+
+- Calculate the average price of books per author.
+
+select a.name,avg(b.price) as avarage_price
+from books b 
+join authors a on b.author_id=a.id 
+group by a.id 
+order by avarage_price desc ;
+
+- Find the year with the most published books.
+
+	select a.name,avg(b.price) as avarage_price
+from books b 
+join authors a on b.author_id=a.id 
+group by a.id 
+order by avarage_price desc ;
+
+- Find the top 3 members who borrowed the most books.
+
+	SELECT m.full_name, COUNT(*) AS borrow_count
+FROM borrowings br
+JOIN members m ON m.id = br.member_id
+GROUP BY m.id
+ORDER BY borrow_count DESC
+LIMIT 3;
+
+- Retrieve books along with the names of all members who borrowed them, if any.
+
+	SELECT 
+  b.title,
+  GROUP_CONCAT(DISTINCT m.full_name ORDER BY m.full_name SEPARATOR ', ') 
+  AS borrowers
+FROM books b
+LEFT JOIN borrowings br ON br.book_id = b.id
+LEFT JOIN members m     ON m.id = br.member_id
+GROUP BY b.id, b.title
+ORDER BY b.title;
+
+
+- Return the 6th to 10th books ordered by title, along with the author name.
+
+	SELECT b.title, a.name AS author
+FROM books b
+JOIN authors a ON a.id = b.author_id
+ORDER BY b.title
+LIMIT 5 OFFSET 5; 
+
+- Find members who have borrowed books from more than 2 different authors.
+
+	select m.full_name,count(distinct b.author_id) AS distinct_authors
+from borrowings br 
+join members m on m.id=br.member_id 
+join books b on b.id=br.book_id 
+group by m.full_name,m.id
+having count(b.author_id) > 2
+
+- Find books borrowed but not yet returned, along with member name and borrow date.
+
+SELECT 
+  b.title,
+  m.full_name,
+  br.borrow_date
+FROM borrowings br
+JOIN books   b ON b.id = br.book_id
+JOIN members m ON m.id = br.member_id
+WHERE br.return_date IS NULL
+ORDER BY br.borrow_date;
+
